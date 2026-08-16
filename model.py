@@ -380,8 +380,19 @@ def predict_tree(tree, features):
 
     return np.asarray(predictions, dtype=int)
 
-# Step 10 - bootstrap_sample (not yet solved)
-# TODO: implement
+# Step 10 - bootstrap_sample
+def bootstrap_sample(features, labels, rng):
+    # Number of training examples.
+    n_samples = len(features)
+
+    # Draw n_samples row indices uniformly with replacement.
+    indices = rng.integers(0, n_samples, size=n_samples)
+
+    # Use the same indices for features and labels to preserve alignment.
+    sampled_features = features[indices]
+    sampled_labels = labels[indices]
+
+    return sampled_features, sampled_labels
 
 # Step 11 - feature_subset (not yet solved)
 # TODO: implement
