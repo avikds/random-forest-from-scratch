@@ -33,8 +33,30 @@ def split_dataset(features, labels, feature_index, threshold):
 
     return left_features, left_labels, right_features, right_labels
 
-# Step 3 - split_score (not yet solved)
-# TODO: implement
+# Step 3 - split_score
+def impurity(labels):
+    """Return a non-negative impurity score for a 1D array of integer class labels."""
+    _, counts = np.unique(labels, return_counts=True)
+    probabilities = counts / len(labels)
+    return float(1.0 - np.sum(probabilities ** 2))
+
+
+def split_score(parent_labels, left_labels, right_labels):
+    # Calculate the impurity of the parent.
+    parent_impurity = impurity(parent_labels)
+
+    # Calculate the weighted impurity of the two child groups.
+    n_parent = len(parent_labels)
+    n_left = len(left_labels)
+    n_right = len(right_labels)
+
+    weighted_child_impurity = (
+        (n_left / n_parent) * impurity(left_labels)
+        + (n_right / n_parent) * impurity(right_labels)
+    )
+
+    # Positive values indicate that the split reduces impurity.
+    return float(parent_impurity - weighted_child_impurity)
 
 # Step 4 - best_split (not yet solved)
 # TODO: implement
