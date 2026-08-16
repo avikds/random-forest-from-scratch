@@ -403,8 +403,61 @@ def feature_subset(num_features, num_to_pick, rng):
         replace=False
     ).astype(int)
 
-# Step 12 - train_forest (not yet solved)
-# TODO: implement
+# Step 12 - train_forest
+def train_forest(
+    features,
+    labels,
+    num_trees=10,
+    max_depth=10,
+    min_samples_split=2,
+    num_features_per_split=None,
+    random_state=0,
+):
+    # Create a reproducible random number generator.
+    rng = np.random.default_rng(random_state)
+
+    num_features = features.shape[1]
+
+    # Default to round(sqrt(d)), with a minimum of 1 feature.
+    if num_features_per_split is None:
+        num_features_per_split = max(1, round(np.sqrt(num_features)))
+
+    # Ensure the requested number of features is valid.
+    num_features_per_split = min(num_features_per_split, num_features)
+
+    forest = []
+
+    for _ in range(num_trees):
+        # Bootstrap the training rows with replacement.
+        sampled_features, sampled_labels = bootstrap_sample(
+            features, labels, rng
+        )
+
+        # Select a distinct random subset of features for this tree.
+        selected_features = feature_subset(
+            num_features,
+            num_features_per_split,
+            rng,
+        )
+
+        # Grow a decision tree using the bootstrap sample and
+        # the selected feature subset.
+        tree = build_tree(
+            sampled_features,
+            sampled_labels,
+            max_depth=max_depth,
+            min_samples_split=min_samples_split,
+            feature_subset=selected_features,
+        )
+
+        forest.append(
+            {
+                "tree": tree,
+                "feature_indices": selected_features,
+            }
+        )
+
+    return forest
 
 # Step 13 - combine_predictions (not yet solved)
 # TODO: implement
