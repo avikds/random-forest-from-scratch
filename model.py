@@ -350,8 +350,35 @@ def predict_example_tree(tree, example):
     # Return the stored leaf prediction as a plain Python int.
     return int(tree["prediction"])
 
-# Step 9 - predict_tree (not yet solved)
-# TODO: implement
+# Step 9 - predict_tree
+def predict_example_tree(tree, example):
+    # Walk the example down the tree until a leaf is reached.
+    while not tree["leaf"]:
+        feature_index = tree["feature_index"]
+        threshold = tree["threshold"]
+
+        if example[feature_index] <= threshold:
+            tree = tree["left"]
+        else:
+            tree = tree["right"]
+
+    return int(tree["prediction"])
+
+
+def predict_tree(tree, features):
+    """Predict class labels for every row of `features` using a fitted decision tree.
+
+    tree: dict returned by build_tree
+    features: np.ndarray of shape (n, d)
+    returns: np.ndarray of shape (n,) with integer class labels
+    """
+    # Predict each example independently using the fitted tree.
+    predictions = [
+        predict_example_tree(tree, example)
+        for example in features
+    ]
+
+    return np.asarray(predictions, dtype=int)
 
 # Step 10 - bootstrap_sample (not yet solved)
 # TODO: implement
