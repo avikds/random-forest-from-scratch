@@ -19,8 +19,19 @@ def impurity(labels):
     # Use Gini impurity: 1 - sum(p_i^2).
     return float(1.0 - np.sum(probabilities ** 2))
 
-# Step 2 - split_dataset (not yet solved)
-# TODO: implement
+# Step 2 - split_dataset
+def split_dataset(features, labels, feature_index, threshold):
+    # Partition rows into left (feature <= threshold) and right (feature > threshold)
+    left_mask = features[:, feature_index] <= threshold
+    right_mask = features[:, feature_index] > threshold
+
+    left_features = features[left_mask]
+    left_labels = labels[left_mask]
+
+    right_features = features[right_mask]
+    right_labels = labels[right_mask]
+
+    return left_features, left_labels, right_features, right_labels
 
 # Step 3 - split_score (not yet solved)
 # TODO: implement
