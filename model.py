@@ -394,8 +394,14 @@ def bootstrap_sample(features, labels, rng):
 
     return sampled_features, sampled_labels
 
-# Step 11 - feature_subset (not yet solved)
-# TODO: implement
+# Step 11 - feature_subset
+def feature_subset(num_features, num_to_pick, rng):
+    # Randomly choose distinct feature indices without replacement.
+    return rng.choice(
+        num_features,
+        size=num_to_pick,
+        replace=False
+    ).astype(int)
 
 # Step 12 - train_forest (not yet solved)
 # TODO: implement
