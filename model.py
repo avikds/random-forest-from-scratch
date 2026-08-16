@@ -139,8 +139,23 @@ def best_split(features, labels, feature_indices):
         "score": float(best_score),
     }
 
-# Step 5 - should_stop (not yet solved)
-# TODO: implement
+# Step 5 - should_stop
+def should_stop(labels, depth, max_depth, min_samples_split):
+    """Return True if this node should become a leaf instead of splitting further."""
+
+    # Stop if the node is already pure.
+    if len(np.unique(labels)) <= 1:
+        return True
+
+    # Stop if the maximum allowed depth has been reached.
+    if depth >= max_depth:
+        return True
+
+    # Stop if there are too few samples to perform a split.
+    if len(labels) < min_samples_split:
+        return True
+
+    return False
 
 # Step 6 - leaf_prediction (not yet solved)
 # TODO: implement
