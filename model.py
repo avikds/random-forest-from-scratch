@@ -157,8 +157,14 @@ def should_stop(labels, depth, max_depth, min_samples_split):
 
     return False
 
-# Step 6 - leaf_prediction (not yet solved)
-# TODO: implement
+# Step 6 - leaf_prediction
+def leaf_prediction(labels):
+    # Choose the most frequent class (majority vote).
+    values, counts = np.unique(labels, return_counts=True)
+
+    # np.unique returns sorted values, so ties are resolved
+    # deterministically in favor of the smaller class label.
+    return int(values[np.argmax(counts)])
 
 # Step 7 - build_tree (not yet solved)
 # TODO: implement
