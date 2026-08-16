@@ -495,6 +495,11 @@ def predict_forest(forest, features):
     # Combine the trees' votes using majority voting.
     return combine_predictions(tree_predictions)
 
-# Step 15 - accuracy (not yet solved)
-# TODO: implement
+# Step 15 - accuracy
+def accuracy(predictions, labels):
+    # Compare each prediction with the corresponding true label.
+    correct = np.sum(predictions == labels)
+
+    # Return the fraction of correct predictions as a Python float.
+    return float(correct / len(labels))
 
