@@ -58,8 +58,86 @@ def split_score(parent_labels, left_labels, right_labels):
     # Positive values indicate that the split reduces impurity.
     return float(parent_impurity - weighted_child_impurity)
 
-# Step 4 - best_split (not yet solved)
-# TODO: implement
+# Step 4 - best_split
+def impurity(labels):
+    """Return a non-negative impurity score for a 1D array of integer class labels."""
+    if len(labels) == 0:
+        return 0.0
+
+    _, counts = np.unique(labels, return_counts=True)
+    probabilities = counts / len(labels)
+
+    return float(1.0 - np.sum(probabilities ** 2))
+
+
+def split_dataset(features, labels, feature_index, threshold):
+    """Partition rows into left (<= threshold) and right (> threshold) groups."""
+    left_mask = features[:, feature_index] <= threshold
+    right_mask = features[:, feature_index] > threshold
+
+    return (
+        features[left_mask],
+        labels[left_mask],
+        features[right_mask],
+        labels[right_mask],
+    )
+
+
+def split_score(parent_labels, left_labels, right_labels):
+    """Return the impurity reduction produced by a candidate split."""
+    n_parent = len(parent_labels)
+
+    if n_parent == 0:
+        return 0.0
+
+    parent_impurity = impurity(parent_labels)
+
+    weighted_child_impurity = (
+        (len(left_labels) / n_parent) * impurity(left_labels)
+        + (len(right_labels) / n_parent) * impurity(right_labels)
+    )
+
+    return float(parent_impurity - weighted_child_impurity)
+
+
+def best_split(features, labels, feature_indices):
+    # Search for the feature and threshold with the largest impurity reduction.
+    best_feature_index = None
+    best_threshold = None
+    best_score = 0.0
+
+    for feature_index in feature_indices:
+        values = features[:, feature_index]
+
+        # Use midpoints between consecutive unique values as candidate thresholds.
+        unique_values = np.unique(values)
+
+        if len(unique_values) < 2:
+            continue
+
+        thresholds = (unique_values[:-1] + unique_values[1:]) / 2.0
+
+        for threshold in thresholds:
+            left_features, left_labels, right_features, right_labels = (
+                split_dataset(features, labels, feature_index, threshold)
+            )
+
+            # Ignore splits that produce an empty child.
+            if len(left_labels) == 0 or len(right_labels) == 0:
+                continue
+
+            score = split_score(labels, left_labels, right_labels)
+
+            if score > best_score:
+                best_score = score
+                best_feature_index = feature_index
+                best_threshold = threshold
+
+    return {
+        "feature_index": best_feature_index,
+        "threshold": best_threshold,
+        "score": float(best_score),
+    }
 
 # Step 5 - should_stop (not yet solved)
 # TODO: implement
