@@ -333,8 +333,22 @@ def build_tree(
         "right": right_node,
     }
 
-# Step 8 - predict_example_tree (not yet solved)
-# TODO: implement
+# Step 8 - predict_example_tree
+def predict_example_tree(tree, example):
+    # Keep following the tree until a leaf node is reached.
+    while not tree["leaf"]:
+        feature_index = tree["feature_index"]
+        threshold = tree["threshold"]
+
+        # Values at or below the threshold go left;
+        # values above the threshold go right.
+        if example[feature_index] <= threshold:
+            tree = tree["left"]
+        else:
+            tree = tree["right"]
+
+    # Return the stored leaf prediction as a plain Python int.
+    return int(tree["prediction"])
 
 # Step 9 - predict_tree (not yet solved)
 # TODO: implement
