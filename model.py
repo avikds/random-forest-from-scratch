@@ -459,8 +459,24 @@ def train_forest(
 
     return forest
 
-# Step 13 - combine_predictions (not yet solved)
-# TODO: implement
+# Step 13 - combine_predictions
+def combine_predictions(tree_predictions):
+    # Majority vote across trees for each example.
+    num_examples = tree_predictions.shape[1]
+    predictions = np.empty(num_examples, dtype=int)
+
+    for i in range(num_examples):
+        votes = tree_predictions[:, i]
+
+        # Count the votes for each class.
+        classes, counts = np.unique(votes, return_counts=True)
+
+        # Select the class with the most votes.
+        # np.unique sorts classes, so ties are resolved
+        # deterministically in favor of the smaller class label.
+        predictions[i] = classes[np.argmax(counts)]
+
+    return predictions
 
 # Step 14 - predict_forest (not yet solved)
 # TODO: implement
