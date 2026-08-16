@@ -478,8 +478,22 @@ def combine_predictions(tree_predictions):
 
     return predictions
 
-# Step 14 - predict_forest (not yet solved)
-# TODO: implement
+# Step 14 - predict_forest
+def predict_forest(forest, features):
+    # Collect predictions from every tree in the forest.
+    tree_predictions = []
+
+    for entry in forest:
+        tree = entry["tree"]
+        predictions = predict_tree(tree, features)
+        tree_predictions.append(predictions)
+
+    # Convert the list of per-tree predictions into a 2D array:
+    # shape = (num_trees, num_examples)
+    tree_predictions = np.asarray(tree_predictions, dtype=int)
+
+    # Combine the trees' votes using majority voting.
+    return combine_predictions(tree_predictions)
 
 # Step 15 - accuracy (not yet solved)
 # TODO: implement
