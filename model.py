@@ -166,8 +166,172 @@ def leaf_prediction(labels):
     # deterministically in favor of the smaller class label.
     return int(values[np.argmax(counts)])
 
-# Step 7 - build_tree (not yet solved)
-# TODO: implement
+# Step 7 - build_tree
+def impurity(labels):
+    """Return a non-negative impurity score for a 1D array of integer class labels."""
+    if len(labels) == 0:
+        return 0.0
+
+    _, counts = np.unique(labels, return_counts=True)
+    probabilities = counts / len(labels)
+
+    return float(1.0 - np.sum(probabilities ** 2))
+
+
+def split_dataset(features, labels, feature_index, threshold):
+    """Partition rows into left (<= threshold) and right (> threshold) groups."""
+    left_mask = features[:, feature_index] <= threshold
+    right_mask = features[:, feature_index] > threshold
+
+    return (
+        features[left_mask],
+        labels[left_mask],
+        features[right_mask],
+        labels[right_mask],
+    )
+
+
+def split_score(parent_labels, left_labels, right_labels):
+    """Return the impurity reduction produced by a candidate split."""
+    n_parent = len(parent_labels)
+
+    if n_parent == 0:
+        return 0.0
+
+    parent_impurity = impurity(parent_labels)
+
+    weighted_child_impurity = (
+        (len(left_labels) / n_parent) * impurity(left_labels)
+        + (len(right_labels) / n_parent) * impurity(right_labels)
+    )
+
+    return float(parent_impurity - weighted_child_impurity)
+
+
+def best_split(features, labels, feature_indices):
+    """Find the feature and threshold that give the best impurity reduction."""
+    best_feature_index = None
+    best_threshold = None
+    best_score = 0.0
+
+    for feature_index in feature_indices:
+        values = features[:, feature_index]
+        unique_values = np.unique(values)
+
+        if len(unique_values) < 2:
+            continue
+
+        # Candidate thresholds are midpoints between consecutive values.
+        thresholds = (unique_values[:-1] + unique_values[1:]) / 2.0
+
+        for threshold in thresholds:
+            _, left_labels, _, right_labels = split_dataset(
+                features, labels, feature_index, threshold
+            )
+
+            if len(left_labels) == 0 or len(right_labels) == 0:
+                continue
+
+            score = split_score(labels, left_labels, right_labels)
+
+            if score > best_score:
+                best_score = score
+                best_feature_index = feature_index
+                best_threshold = threshold
+
+    return {
+        "feature_index": best_feature_index,
+        "threshold": best_threshold,
+        "score": float(best_score),
+    }
+
+
+def should_stop(labels, depth, max_depth, min_samples_split):
+    """Return True if this node should become a leaf."""
+    if len(np.unique(labels)) <= 1:
+        return True
+
+    if depth >= max_depth:
+        return True
+
+    if len(labels) < min_samples_split:
+        return True
+
+    return False
+
+
+def leaf_prediction(labels):
+    """Return the majority class label."""
+    values, counts = np.unique(labels, return_counts=True)
+    return int(values[np.argmax(counts)])
+
+
+def build_tree(
+    features,
+    labels,
+    max_depth=10,
+    min_samples_split=2,
+    feature_subset=None,
+    depth=0,
+):
+    # Stop growing and create a leaf when the stopping conditions are met.
+    if should_stop(labels, depth, max_depth, min_samples_split):
+        return {
+            "leaf": True,
+            "prediction": leaf_prediction(labels),
+        }
+
+    # If no feature subset is specified, all columns are candidates.
+    if feature_subset is None:
+        feature_indices = list(range(features.shape[1]))
+    else:
+        feature_indices = list(feature_subset)
+
+    # Find the best available split.
+    split = best_split(features, labels, feature_indices)
+
+    # If no useful split exists, make this node a leaf.
+    if split["feature_index"] is None or split["score"] <= 0.0:
+        return {
+            "leaf": True,
+            "prediction": leaf_prediction(labels),
+        }
+
+    feature_index = split["feature_index"]
+    threshold = split["threshold"]
+
+    # Partition the data using the selected split.
+    left_features, left_labels, right_features, right_labels = split_dataset(
+        features, labels, feature_index, threshold
+    )
+
+    # Recursively build the left and right subtrees.
+    left_node = build_tree(
+        left_features,
+        left_labels,
+        max_depth=max_depth,
+        min_samples_split=min_samples_split,
+        feature_subset=feature_subset,
+        depth=depth + 1,
+    )
+
+    right_node = build_tree(
+        right_features,
+        right_labels,
+        max_depth=max_depth,
+        min_samples_split=min_samples_split,
+        feature_subset=feature_subset,
+        depth=depth + 1,
+    )
+
+    # Return the internal node.
+    return {
+        "leaf": False,
+        "feature_index": int(feature_index),
+        "threshold": float(threshold),
+        "left": left_node,
+        "right": right_node,
+    }
 
 # Step 8 - predict_example_tree (not yet solved)
 # TODO: implement
