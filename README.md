@@ -26,6 +26,11 @@ python scaffold.py
 - [x] **14.** predict_forest
 - [x] **15.** accuracy
 
----
+## Results
 
-Built on Deep-ML.
+```
+forest size: 15
+train accuracy: 0.9909
+test accuracy:  0.775
+single-tree train accuracy: 1.0
+```
